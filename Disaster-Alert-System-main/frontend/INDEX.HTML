@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResCueNet — Disaster Alert & Management System</title>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">🛟 ResCueNet</div>
+      <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#about">About</a></li>
+        <li><button class="login-btn">Login</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section id="home" class="hero">
+    <div class="hero-content container glass">
+      <h1>Together for a Safer Tomorrow</h1>
+      <p>
+        Stay alert and safe with <strong>ResCueNet</strong> —  
+        your all-in-one Disaster Alert & Management System powered by AI,  
+        real-time mapping, and community assistance.
+      </p>
+      <button class="btn primary" onclick="window.location.href='dashboard.html'">
+        🌍 View Live Disaster Map
+      </button>
+    </div>
+  </section>
+
+  <section id="features" class="info-section">
+    <div class="container">
+      <h2>Our Core Features</h2>
+      <ul class="steps-list">
+        <li><strong>🌎 Live Disaster Map:</strong> See real-time disaster zones on an interactive map.</li>
+        <li><strong>🚨 Instant Alerts:</strong> Receive region-wise emergency notifications.</li>
+        <li><strong>🧭 Smart SOS:</strong> Send instant location-based SOS requests.</li>
+        <li><strong>📊 Analytics Dashboard:</strong> Visualize ongoing disaster metrics.</li>
+        <li><strong>🤝 Volunteer Network:</strong> Connect communities for on-ground support.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="about" class="info-section">
+    <div class="container">
+      <h2>About ResCueNet</h2>
+      <p>
+        ResCueNet is an open-source initiative inspired by NDMA’s Sachet platform,  
+        integrating AI and GIS technologies for efficient disaster response,  
+        awareness, and real-time communication.
+      </p>
+    </div>
+  </section>
+
+  <button id="sosBtn" class="sos-btn" title="Send Emergency SOS">🚨</button>
+
+
+  <div id="loginModal" class="modal">
+    <div class="modal-content glass">
+      <span class="close">&times;</span>
+      <h2>User Login</h2>
+      <input type="email" id="loginEmail" placeholder="Email" required />
+      <input type="password" id="loginPassword" placeholder="Password" required />
+      <button id="loginSubmit" class="btn primary" style="width:100%;">Login</button>
+
+      <hr style="margin:10px 0;border:none;border-top:1px solid rgba(255,255,255,0.2);" />
+
+      <h2 style="margin-top:10px;">Register</h2>
+      <input type="text" id="regName" placeholder="Name" required />
+      <input type="email" id="regEmail" placeholder="Email" required />
+      <input type="password" id="regPassword" placeholder="Password" required />
+      <button id="registerSubmit" class="btn ghost" style="width:100%;">Register</button>
+    </div>
+  </div>
+
+
+  <script>
+    const API_BASE = "http://localhost:5000/api";
+
+
+    const modal = document.getElementById("loginModal");
+    const loginBtn = document.querySelector(".login-btn");
+    const closeBtn = document.querySelector(".close");
+    loginBtn.onclick = () => (modal.style.display = "flex");
+    closeBtn.onclick = () => (modal.style.display = "none");
+    window.onclick = (e) => {
+      if (e.target === modal) modal.style.display = "none";
+    };
+
+
+    document.getElementById("registerSubmit").addEventListener("click", async () => {
+      const name = document.getElementById("regName").value;
+      const email = document.getElementById("regEmail").value;
+      const password = document.getElementById("regPassword").value;
+
+      const res = await fetch(`${API_BASE}/users/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password }),
+      });
+      const data = await res.json();
+      if (res.ok) alert("✅ Registered Successfully! Please login.");
+      else alert(data.message || "Registration failed!");
+    });
+
+
+    document.getElementById("loginSubmit").addEventListener("click", async () => {
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+
+      const res = await fetch(`${API_BASE}/users/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        localStorage.setItem("token", data.token);
+        modal.style.display = "none";
+        alert("✅ Login successful!");
+        window.location.href = "dashboard.html";
+      } else alert(data.message || "Login failed!");
+    });
+
+
+    document.getElementById("sosBtn").addEventListener("click", async () => {
+      const token = localStorage.getItem("token");
+      if (!token) return alert("Please login first to send SOS.");
+
+      const location = prompt("Enter your current location:");
+      const message = prompt("Describe your emergency:");
+
+      const res = await fetch(`${API_BASE}/sos`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ message, location }),
+      });
+
+      if (res.ok) alert("🚨 SOS sent successfully!");
+      else alert("Failed to send SOS. Try again.");
+    });
+  </script>
+</body>
+</html>

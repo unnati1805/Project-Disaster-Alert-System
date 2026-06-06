@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResCueNet — Live Disaster Dashboard</title>
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Socket.io -->
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>🛟 ResCueNet — Live Disaster Dashboard</h1>
+    <p>Real-Time Alerts + Weather Map (Like NDMA Sachet)</p>
+
+    <button onclick="logout()" class="btn ghost">Logout</button>
+
+    <!-- WEATHER & LAYERS CONTROL -->
+    <div id="weatherControls">
+      <h4>Weather Layers</h4>
+      <button onclick="toggleWeather('temp_new')">🌡️ Temp</button>
+      <button onclick="toggleWeather('clouds_new')">☁️ Clouds</button>
+      <button onclick="toggleWeather('precipitation_new')">🌧️ Rain</button>
+      <button onclick="toggleWeather('wind_new')">💨 Wind</button>
+      <button onclick="clearWeather()">❌ Clear</button>
+      <hr>
+      <button onclick="toggleWeatherMarkers()">☀️/🌧️ Live Weather Points</button>
+    </div>
+
+    <!-- MAP -->
+    <div id="map"></div>
+
+    <!-- LEGEND -->
+    <div id="legend" class="glass">
+      <h3>Legend</h3>
+      <p>🔴 High Severity Alert</p>
+      <p>🟠 Moderate Severity</p>
+      <p>🟢 Low Severity</p>
+      <hr>
+      <p>🔥 Hot Area (≥ 40°C)</p>
+      <p>❄️ Cold Area (≤ 10°C)</p>
+      <p>🌧️ Heavy Rain Zone</p>
+    </div>
+
+    <h2>All Active Alerts</h2>
+    <ul id="alertsList"></ul>
+  </div>
+
+  <script src="script.js"></script>
+
+  <!-- Chatbot Button -->
+<div id="chatbot-btn">💬</div>
+
+<!-- Chatbot Window -->
+<div id="chatbot-window">
+  <div id="chatbot-header">Disaster Assistant</div>
+  <div id="chatbot-messages"></div>
+
+  <div id="chatbot-input-area">
+    <input type="text" id="chatbot-input" placeholder="Type your message...">
+    <button id="chatbot-send">Send</button>
+  </div>
+</div>
+
+
+</body>
+</html>
